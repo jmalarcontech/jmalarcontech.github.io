@@ -1,0 +1,28 @@
+{
+  "name": "clase-testing-js",
+  "version": "1.0.0",
+  "description": "Proyecto para clase de Testing en JavaScript - 2º DAW",
+  "scripts": {
+    "test": "node node_modules/jest/bin/jest.js",
+    "test:watch": "node node_modules/jest/bin/jest.js --watchAll",
+    "test:vitest": "node node_modules/vitest/vitest.mjs run",
+    "test:vitest:watch": "node node_modules/vitest/vitest.mjs",
+    "lint": "node node_modules/eslint/bin/eslint.js .",
+    "lint:fix": "node node_modules/eslint/bin/eslint.js . --fix"
+  },
+  "jest": {
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "\\.vitest\\.test\\.js$"
+    ]
+  },
+  "devDependencies": {
+    "jest": "^30.0.0",
+    "vitest": "^3.2.0",
+    "eslint": "^9.18.0",
+    "@eslint/js": "^9.18.0",
+    "globals": "^16.0.0"
+  },
+  "keywords": ["testing", "jest", "vitest", "eslint", "2daw"],
+  "license": "MIT"
+}

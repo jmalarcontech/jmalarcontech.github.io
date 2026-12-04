@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing en JavaScript: repaso</title>
+<style>
+  :root {
+    --mesa: #26352f; --papel: #f3ecd9; --papel-2: #e7dcc0; --tinta: #23241f;
+    --suave: #5d5a4c; --linea: #bfb28f; --rojo: #b3261e; --verde: #1f6b45;
+    --azul: #23527c; --codigo: #1b2421; --codigo-tx: #e8eee9;
+    --titulo: "American Typewriter", "Courier New", monospace;
+    --texto: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    --mono: Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--mesa); color: var(--tinta); font-family: var(--texto); }
+  #escena { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: 0 0; }
+  .d { display: none; position: absolute; inset: 0; padding: 52px 72px 76px; background: var(--papel); flex-direction: column; gap: 22px; font-size: 25px; line-height: 1.4; }
+  .d.activa { display: flex; }
+  .d p, .d ul, .d ol, .d h1, .d h2 { margin: 0; }
+  h1, h2 { font-family: var(--titulo); font-weight: 700; line-height: 1.15; text-wrap: balance; }
+  h1 { font-size: 76px; }
+  h2 { font-size: 42px; padding-bottom: 14px; border-bottom: 2px solid var(--linea); }
+  ul, ol { padding-left: 1.2em; }
+  li + li { margin-top: 8px; }
+  a { color: var(--azul); }
+  .portada { justify-content: center; }
+  .portada .sub { font-size: 32px; }
+  .sello { position: absolute; right: 80px; top: 76px; padding: 8px 20px; border: 4px solid var(--rojo); color: var(--rojo); font: 700 30px var(--titulo); transform: rotate(5deg); }
+  .nota { color: var(--suave); font-size: 21px; }
+  .abajo { margin-top: auto !important; color: var(--azul); font-weight: 600; font-size: 21px; }
+  .rojo { color: var(--rojo); font-weight: 700; }
+  .verde { color: var(--verde); font-weight: 700; }
+  code { font-family: var(--mono); font-size: .86em; background: var(--papel-2); padding: 1px 6px; }
+  pre { margin: 0; padding: 20px 24px; background: var(--codigo); color: var(--codigo-tx); font-size: 22px; line-height: 1.45; border-radius: 4px; }
+  pre code { background: none; padding: 0; font-size: 1em; }
+  pre.peq { font-size: 19px; line-height: 1.4; }
+  .k { color: #8ec5ff; } .s { color: #a6dc9a; } .c { color: #a3b1aa; } .n { color: #f2c27b; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+  .dos > div { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 23px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+  th { font-family: var(--titulo); color: var(--suave); font-size: 20px; }
+  svg text { font-family: var(--texto); }
+
+  #barra { position: fixed; right: 14px; bottom: 12px; display: flex; gap: 6px; align-items: center; z-index: 2; }
+  #barra button { min-width: 40px; height: 40px; border: 1px solid var(--linea); border-radius: 4px; background: var(--papel); color: var(--tinta); font: 600 18px var(--texto); cursor: pointer; }
+  #barra button:disabled { opacity: .35; cursor: default; }
+  #pos { padding: 8px 10px; background: var(--mesa); color: #fff; font: 14px var(--mono); border-radius: 4px; }
+  button:focus-visible, a:focus-visible { outline: 3px solid #e08a1e; outline-offset: 2px; }
+
+  #indice { position: fixed; inset: 0; z-index: 3; overflow: auto; padding: 28px; background: var(--mesa); color: #fff; }
+  #indice[hidden] { display: none; }
+  #indice h2 { border: 0; font-size: 28px; padding: 0 0 18px; }
+  #rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; }
+  #rejilla button { display: block; width: 100%; margin-bottom: 6px; padding: 9px 12px; text-align: left; border: 0; border-radius: 3px; background: var(--papel); color: var(--tinta); font: 15px/1.3 var(--texto); cursor: pointer; }
+  #rejilla button:first-child { font-weight: 700; background: var(--papel-2); }
+  #rejilla button[aria-current="true"] { box-shadow: inset 5px 0 0 var(--rojo); }
+
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    html, body { height: auto; overflow: visible; }
+    #escena { position: static; transform: none !important; height: auto; }
+    .d { display: flex; position: relative; inset: auto; height: 720px; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    #barra, #indice { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<main id="escena">
+
+<!-- 0 · PORTADA -->
+<section>
+  <div class="d portada">
+    <div class="sello">REPASO</div>
+    <h1>Testing en JavaScript</h1>
+    <p class="sub">TDD con Jest, Vitest y ESLint</p>
+    <p>Usa las flechas: <b>← →</b> cambian de tema y <b>↑ ↓</b> recorren sus diapositivas.<br>
+      <b>Espacio</b> avanza, <b>Esc</b> abre el índice y <b>F</b> activa la pantalla completa.</p>
+  </div>
+  <div class="d">
+    <h2>El recorrido</h2>
+    <ol>
+      <li><a href="#/1">La misión sorpresa</a>: implementar <code>enviarSOS()</code></li>
+      <li><a href="#/2">Fundamentos</a>: qué es un test y cómo funciona TDD</li>
+      <li><a href="#/3">Calculadora con Jest</a>: <code>toBe</code>, <code>toBeCloseTo</code> y <code>toThrow</code></li>
+      <li><a href="#/4">Vitest</a>: los mismos tests con módulos ESM</li>
+      <li><a href="#/5">ESLint</a>: revisar la calidad del código</li>
+      <li><a href="#/6">Nivel medio</a>: AAA, mocks, cobertura y emails</li>
+      <li><a href="#/7">Reto final</a>: FizzBuzz</li>
+      <li><a href="#/8">Repaso</a>: comandos y preguntas</li>
+    </ol>
+  </div>
+  <div class="d">
+    <h2>Dónde se hacen las pruebas</h2>
+    <p>En la <b>terminal de VS Code</b>, dentro de <code>clase-testing-js</code>. Esta presentación no ejecuta los tests.</p>
+    <table>
+      <tr><th>Comando</th><th>Para qué sirve</th></tr>
+      <tr><td><code>npm install</code></td><td>Instala las dependencias que faltan</td></tr>
+      <tr><td><code>npm test</code></td><td>Ejecuta los 70 tests de Jest</td></tr>
+      <tr><td><code>npm run test:vitest</code></td><td>Ejecuta los 12 tests de Vitest</td></tr>
+      <tr><td><code>npm run lint</code></td><td>Revisa el código con ESLint</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 1 · SORPRESA -->
+<section>
+  <div class="d">
+    <h2>La misión sorpresa</h2>
+    <p>Hay 6 tests escritos y una función vacía. Los tests explican qué tiene que hacer.</p>
+    <table>
+      <tr><th>Expediente</th><th>Valor</th></tr>
+      <tr><td>Código de misión</td><td><code>La20SLo10N</code></td></tr>
+      <tr><td>Código de agente</td><td><code>RespLAyLO</code></td></tr>
+      <tr><td>Respuesta válida</td><td><code>'SOS-enviada'</code></td></tr>
+      <tr><td>Respuesta bloqueada</td><td><code>'SOS-bloqueada'</code></td></tr>
+    </table>
+    <pre><code class="sh">npm test -- mision</code></pre>
+  </div>
+  <div class="d">
+    <h2>Qué piden los tests</h2>
+    <table>
+      <tr><th>Llamada</th><th>Resultado esperado</th></tr>
+      <tr><td><code>enviarSOS()</code></td><td>Contiene <code>'Hola Mundo'</code></td></tr>
+      <tr><td><code>enviarSOS(undefined, 'RespLAyLO')</code></td><td>Contiene <code>'RespLAyLO'</code></td></tr>
+      <tr><td><code>enviarSOS('La20SLo10N')</code></td><td><code>'SOS-enviada'</code></td></tr>
+      <tr><td><code>enviarSOS('La20SLo10N', 'RespLAyLO')</code></td><td><code>'SOS-enviada'</code></td></tr>
+      <tr><td><code>enviarSOS('CodigoFalso')</code></td><td><code>'SOS-bloqueada'</code></td></tr>
+      <tr><td><code>enviarSOS('')</code></td><td><code>'SOS-bloqueada'</code></td></tr>
+    </table>
+    <p><b>Piensa:</b> ¿en qué se diferencian <code>undefined</code> y <code>''</code>?</p>
+    <p class="abajo">↓ Solución</p>
+  </div>
+  <div class="d">
+    <h2>Solución: enviarSOS()</h2>
+    <pre class="peq"><code>function enviarSOS(codigo, nombreClave = 'agente anónimo') {
+  if (codigo === undefined) {
+    return `Hola Mundo, soy ${nombreClave}`;
+  }
+
+  if (codigo === 'La20SLo10N') {
+    return 'SOS-enviada';
+  }
+
+  return 'SOS-bloqueada';
+}
+
+module.exports = { enviarSOS };</code></pre>
+    <p>Con <code>!codigo</code>, la cadena vacía <code>''</code> también entraría en el primer <code>if</code> y fallaría el último test.</p>
+  </div>
+</section>
+
+<!-- 2 · FUNDAMENTOS -->
+<section>
+  <div class="d">
+    <h2>Qué es un test unitario</h2>
+    <p>Comprueba <b>una parte pequeña</b> del código, como una función, por separado.</p>
+    <pre><code>describe('Suma', () => {
+  test('suma 2 + 3 = 5', () => {
+    expect(suma(2, 3)).toBe(5);
+  });
+});</code></pre>
+    <ul>
+      <li><code>describe</code> agrupa tests relacionados.</li>
+      <li><code>test</code> define un caso y explica qué debe pasar.</li>
+      <li><code>expect</code> recibe el resultado, y <code>toBe</code> lo compara con el esperado.</li>
+    </ul>
+  </div>
+  <div class="d">
+    <h2>La pirámide de tests</h2>
+    <div class="dos" style="align-items:center">
+      <svg viewBox="0 0 540 430" role="img" aria-label="Pirámide: muchos tests unitarios en la base, algunos de integración en medio y pocos de extremo a extremo arriba">
+        <polygon points="270,10 355,145 185,145" fill="#b3261e"/>
+        <polygon points="180,153 360,153 445,288 95,288" fill="#23527c"/>
+        <polygon points="90,296 450,296 530,420 10,420" fill="#1f6b45"/>
+        <g fill="#fff" text-anchor="middle" font-weight="700">
+          <text x="270" y="115" font-size="26">E2E</text>
+          <text x="270" y="230" font-size="28">Integración</text>
+          <text x="270" y="368" font-size="30">Unitarios</text>
+        </g>
+      </svg>
+      <ul>
+        <li><b>E2E, pocos:</b> prueban la aplicación completa, como lo haría una persona.</li>
+        <li><b>Integración, algunos:</b> prueban varias partes juntas.</li>
+        <li><b>Unitarios, muchos:</b> suelen ser los más rápidos. Son los de este proyecto.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="d">
+    <h2>TDD: primero el test</h2>
+    <svg viewBox="0 0 1136 250" role="img" aria-label="Ciclo: rojo, verde, refactor y vuelta a rojo">
+      <defs><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#5d5a4c"/></marker></defs>
+      <g stroke="#5d5a4c" stroke-width="4" fill="none" marker-end="url(#p)">
+        <path d="M312 80H404"/><path d="M724 80H816"/><path d="M968 150V215H160V156"/>
+      </g>
+      <rect x="10" y="15" width="300" height="130" fill="#b3261e"/>
+      <rect x="412" y="15" width="310" height="130" fill="#1f6b45"/>
+      <rect x="824" y="15" width="300" height="130" fill="#23527c"/>
+      <g fill="#fff" text-anchor="middle" font-size="36" font-weight="700">
+        <text x="160" y="92">Red</text><text x="567" y="92">Green</text><text x="974" y="92">Refactor</text>
+      </g>
+    </svg>
+    <ol>
+      <li><span class="rojo">Red:</span> escribe un test y comprueba que falla.</li>
+      <li><span class="verde">Green:</span> escribe el código mínimo para que pase.</li>
+      <li><b>Refactor:</b> mejora el código y comprueba que todo sigue en verde.</li>
+    </ol>
+  </div>
+  <div class="d">
+    <h2>Cómo leer un fallo</h2>
+    <pre><code class="sh">expect(received).toBe(expected)
+
+Expected: "SOS-enviada"
+Received: "hola"</code></pre>
+    <ul>
+      <li><code>Expected</code> es lo que esperaba el test.</li>
+      <li><code>Received</code> es lo que ha devuelto tu código.</li>
+      <li>Jest también indica qué test falla y en qué línea.</li>
+    </ul>
+    <p>Empieza por <b>un solo fallo</b>, corrige el código y repite el test.</p>
+  </div>
+</section>
+
+<!-- 3 · CALCULADORA -->
+<section>
+  <div class="d">
+    <h2>Calculadora con Jest</h2>
+    <p>Por cada función, mira primero qué espera el test y después escribe el código.</p>
+    <pre><code>const { suma, resta, divide, multiplica } =
+  require('./calculadora');
+
+test('resta con resultado negativo', () => {
+  expect(resta(3, 5)).toBe(-2);
+});</code></pre>
+    <pre><code class="sh">npm test -- calculadora.test.js</code></pre>
+  </div>
+  <div class="d">
+    <h2>Tres formas de comprobar</h2>
+    <table>
+      <tr><th>Matcher</th><th>Cuándo usarlo</th><th>Ejemplo</th></tr>
+      <tr><td><code>toBe</code></td><td>Valores simples exactos</td><td><code>expect(suma(2, 3)).toBe(5)</code></td></tr>
+      <tr><td><code>toBeCloseTo</code></td><td>Números decimales</td><td><code>expect(suma(0.1, 0.2)).toBeCloseTo(0.3)</code></td></tr>
+      <tr><td><code>toThrow</code></td><td>Errores esperados</td><td><code>expect(() => divide(10, 0)).toThrow()</code></td></tr>
+    </table>
+    <p>En JavaScript, <code>0.1 + 0.2</code> da <code>0.30000000000000004</code>. Por eso aquí fallaría <code>toBe(0.3)</code>.</p>
+    <p class="nota">Para comparar el contenido de objetos o arrays, usa <code>toEqual</code>.</p>
+  </div>
+  <div class="d">
+    <h2>Por qué toThrow necesita () =></h2>
+    <div class="dos">
+      <div>
+        <p class="rojo">Mal: el error salta antes</p>
+        <pre class="peq"><code>expect(
+  divide(10, 0)
+).toThrow();</code></pre>
+        <p><code>divide</code> se ejecuta antes de que <code>expect</code> pueda comprobar el error.</p>
+      </div>
+      <div>
+        <p class="verde">Bien: Jest ejecuta la función</p>
+        <pre class="peq"><code>expect(
+  () => divide(10, 0)
+).toThrow('No se puede dividir por cero');</code></pre>
+        <p>Pasas una función, y <code>toThrow</code> la ejecuta y captura el error.</p>
+      </div>
+    </div>
+    <p class="abajo">↓ Solución de la calculadora</p>
+  </div>
+  <div class="d">
+    <h2>Solución: calculadora</h2>
+    <div class="dos">
+      <pre class="peq"><code>function suma(a, b) {
+  return a + b;
+}
+
+function resta(a, b) {
+  return a - b;
+}
+
+function multiplica(a, b) {
+  return a * b;
+}</code></pre>
+      <pre class="peq"><code>function divide(a, b) {
+  if (b === 0) {
+    throw new Error(
+      'No se puede dividir por cero'
+    );
+  }
+  return a / b;
+}</code></pre>
+    </div>
+    <p>En JavaScript, <code>10 / 0</code> da <code>Infinity</code>, no un error. Por eso hay que comprobar el cero.</p>
+  </div>
+</section>
+
+<!-- 4 · VITEST -->
+<section>
+  <div class="d">
+    <h2>Vitest: los mismos tests con ESM</h2>
+    <div class="dos">
+      <div>
+        <p><b>Jest en este proyecto</b></p>
+        <pre class="peq"><code>const { suma } =
+  require('./calculadora');</code></pre>
+      </div>
+      <div>
+        <p><b>Vitest en este proyecto</b></p>
+        <pre class="peq"><code>import { describe, test, expect }
+  from 'vitest';
+import { suma }
+  from './calculadora.esm.js';</code></pre>
+      </div>
+    </div>
+    <p>Los tests de la calculadora se escriben igual:</p>
+    <pre><code>expect(suma(2, 3)).toBe(5);</code></pre>
+  </div>
+  <div class="d">
+    <h2>Jest y Vitest en este proyecto</h2>
+    <table>
+      <tr><th></th><th>Jest</th><th>Vitest</th></tr>
+      <tr><td>Módulos</td><td><code>require</code> / <code>module.exports</code></td><td><code>import</code> / <code>export</code></td></tr>
+      <tr><td>Archivos</td><td><code>*.test.js</code>, salvo los de Vitest</td><td><code>*.vitest.test.js</code></td></tr>
+      <tr><td><code>describe</code>, <code>test</code>, <code>expect</code></td><td>Son globales</td><td>Se importan de <code>vitest</code></td></tr>
+      <tr><td>Crear un mock</td><td><code>jest.fn()</code></td><td><code>vi.fn()</code></td></tr>
+      <tr><td>Tests</td><td>70</td><td>12</td></tr>
+    </table>
+  </div>
+  <div class="d">
+    <h2>Modo watch</h2>
+    <p>Sigue abierto y repite los tests cuando guardas cambios.</p>
+    <pre><code class="sh"># Jest: repite todos los tests
+npm run test:watch
+
+# Jest: repite solo los de la misión
+npm run test:watch -- mision
+
+# Vitest: repite los tests afectados por el cambio
+npm run test:vitest:watch</code></pre>
+    <p>Pulsa <b>q</b> para salir.</p>
+  </div>
+</section>
+
+<!-- 5 · ESLINT -->
+<section>
+  <div class="d">
+    <h2>ESLint no sustituye a los tests</h2>
+    <table>
+      <tr><th>Herramienta</th><th>Pregunta que responde</th></tr>
+      <tr><td><b>Jest o Vitest</b></td><td>¿El código hace lo que esperan los tests?</td></tr>
+      <tr><td><b>ESLint</b></td><td>¿El código incumple alguna regla o tiene un posible error?</td></tr>
+    </table>
+    <p>ESLint analiza el código <b>sin ejecutarlo</b>. Esta función no incumple las reglas del proyecto, pero está mal:</p>
+    <pre><code>function suma(a, b) {
+  return a - b;
+}
+
+module.exports = { suma };</code></pre>
+  </div>
+  <div class="d">
+    <h2>Reglas del proyecto</h2>
+    <div class="dos">
+      <div>
+        <p class="rojo">Incumple las reglas</p>
+        <pre class="peq"><code>var total = 10;
+
+if (total == 10)
+  console.log('Diez');</code></pre>
+      </div>
+      <div>
+        <p class="verde">Cumple las reglas</p>
+        <pre class="peq"><code>const total = 10;
+
+if (total === 10) {
+  console.log('Diez');
+}</code></pre>
+      </div>
+    </div>
+    <ul>
+      <li><code>no-var</code>: usa <code>const</code> o <code>let</code> (error).</li>
+      <li><code>eqeqeq</code>: usa <code>===</code> en lugar de <code>==</code> (error).</li>
+      <li><code>curly</code>: usa llaves en los <code>if</code> (aviso).</li>
+    </ul>
+  </div>
+  <div class="d">
+    <h2>Usar ESLint</h2>
+    <pre><code class="sh"># Revisar sin cambiar archivos
+npm run lint
+
+# Corregir lo que se pueda de forma automática
+npm run lint:fix</code></pre>
+    <ul>
+      <li><b>Error:</b> el comando termina con un fallo.</li>
+      <li><b>Aviso (warning):</b> por sí solo no hace fallar <code>npm run lint</code>.</li>
+      <li><code>lint:fix</code> modifica archivos: revisa los cambios y repite los tests.</li>
+    </ul>
+    <p>La configuración está en <code>eslint.config.js</code>.</p>
+  </div>
+</section>
+
+<!-- 6 · NIVEL MEDIO -->
+<section>
+  <div class="d">
+    <h2>El patrón AAA</h2>
+    <p>Divide el test en tres pasos: <b>preparar, actuar y comprobar</b>.</p>
+    <pre><code>test('elimina espacios al inicio y final', () => {
+  // Arrange: preparar los datos
+  const email = '  user@mail.com  ';
+
+  // Act: ejecutar la función
+  const resultado = validarEmail(email);
+
+  // Assert: comprobar el resultado
+  expect(resultado).toBe(true);
+});</code></pre>
+  </div>
+  <div class="d">
+    <h2>Evitar repetir código</h2>
+    <div class="dos">
+      <div>
+        <p><code>test.each</code>: un test, varios datos</p>
+        <pre class="peq"><code>test.each([
+  [3, 'Fizz'],
+  [5, 'Buzz'],
+  [15, 'FizzBuzz'],
+])('%i da %s', (n, esperado) => {
+  expect(fizzBuzz(n)).toBe(esperado);
+});</code></pre>
+      </div>
+      <div>
+        <p><code>beforeEach</code>: preparar cada test</p>
+        <pre class="peq"><code>let lista;
+
+beforeEach(() => {
+  lista = [];
+});
+
+test('añade un elemento', () => {
+  lista.push('a');
+  expect(lista).toEqual(['a']);
+});</code></pre>
+      </div>
+    </div>
+    <p><code>afterEach</code> se ejecuta después de cada test y sirve para limpiar.</p>
+  </div>
+  <div class="d">
+    <h2>Mocks: funciones simuladas</h2>
+    <p>Un mock registra cómo se usa y evita depender de un servicio real.</p>
+    <pre class="peq"><code>function avisar(enviar) {
+  return enviar('Hola');
+}
+
+test('envía el mensaje', () => {
+  const enviar = jest.fn().mockReturnValue('ok');
+
+  expect(avisar(enviar)).toBe('ok');
+  expect(enviar).toHaveBeenCalledWith('Hola');
+  expect(enviar).toHaveBeenCalledTimes(1);
+});</code></pre>
+    <p><code>jest.spyOn</code> espía un método que ya existe. Los tests del email lo usan con <code>console.warn</code>.</p>
+  </div>
+  <div class="d">
+    <h2>Cobertura: qué código se ejecuta</h2>
+    <p>Primero genera el informe:</p>
+    <pre><code class="sh">npm test -- --coverage</code></pre>
+    <p>Después, ábrelo en el navegador (en Mac):</p>
+    <pre><code class="sh">open coverage/lcov-report/index.html</code></pre>
+    <p><span class="rojo">Un 100 % no significa que el código esté bien.</span> Con las funciones vacías, este proyecto marcaba un 100 % de cobertura aunque fallaban los 70 tests.</p>
+  </div>
+  <div class="d">
+    <h2>Ejercicio: validar un email</h2>
+    <table>
+      <tr><th>Entrada</th><th>Resultado esperado</th></tr>
+      <tr><td><code>'user+tag@gmail.com'</code></td><td><code>true</code></td></tr>
+      <tr><td><code>'  user@mail.com  '</code></td><td><code>true</code>: se quitan los espacios exteriores</td></tr>
+      <tr><td><code>'user @mail.com'</code>, <code>'usuario@dominio'</code></td><td><code>false</code></td></tr>
+      <tr><td><code>''</code> o sin argumento</td><td>Error: <code>El email no puede estar vacío</code></td></tr>
+      <tr><td><code>123</code></td><td>Error: <code>El email debe ser un string</code></td></tr>
+    </table>
+    <pre><code class="sh">npm test -- validador</code></pre>
+    <p class="abajo">↓ Solución</p>
+  </div>
+  <div class="d">
+    <h2>Solución: validarEmail()</h2>
+    <pre class="peq"><code>function validarEmail(email) {
+  if (email === undefined || email === null) {
+    throw new Error('El email no puede estar vacío');
+  }
+  if (typeof email !== 'string') {
+    throw new Error('El email debe ser un string');
+  }
+  const limpio = email.trim();
+  if (limpio === '') {
+    throw new Error('El email no puede estar vacío');
+  }
+  const formato = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
+  return formato.test(limpio);
+}</code></pre>
+    <p class="nota">La regex pide un usuario, una @, un dominio y al menos un «.algo». Sirve para el ejercicio, pero no cubre todas las reglas de los emails reales.</p>
+  </div>
+</section>
+
+<!-- 7 · RETO -->
+<section>
+  <div class="d">
+    <h2>Reto final: FizzBuzz</h2>
+    <table>
+      <tr><th>Número</th><th>Resultado</th><th>Ejemplo</th></tr>
+      <tr><td>Múltiplo de 3 y de 5</td><td><code>'FizzBuzz'</code></td><td>15</td></tr>
+      <tr><td>Solo múltiplo de 3</td><td><code>'Fizz'</code></td><td>3</td></tr>
+      <tr><td>Solo múltiplo de 5</td><td><code>'Buzz'</code></td><td>5</td></tr>
+      <tr><td>Otro entero positivo</td><td>El número como texto</td><td>1 → <code>'1'</code></td></tr>
+      <tr><td>Cero, negativo, decimal o texto</td><td>Lanza un error</td><td>0</td></tr>
+    </table>
+    <pre><code class="sh">npm test -- reto</code></pre>
+  </div>
+  <div class="d">
+    <h2>Pista: el orden importa</h2>
+    <p>¿Qué devuelve este código con el número 15?</p>
+    <pre><code>if (n % 3 === 0) {
+  return 'Fizz';
+}
+if (n % 15 === 0) {
+  return 'FizzBuzz';
+}</code></pre>
+    <p>Devuelve <code>'Fizz'</code>: 15 también es múltiplo de 3, y el primer <code>return</code> termina la función. <b>Comprueba primero el caso más específico.</b></p>
+    <p class="abajo">↓ Solución</p>
+  </div>
+  <div class="d">
+    <h2>Solución: fizzBuzz()</h2>
+    <pre class="peq"><code>function fizzBuzz(n) {
+  if (!Number.isInteger(n) || n <= 0) {
+    throw new Error('El argumento debe ser un número entero positivo');
+  }
+  if (n % 15 === 0) {
+    return 'FizzBuzz';
+  }
+  if (n % 3 === 0) {
+    return 'Fizz';
+  }
+  if (n % 5 === 0) {
+    return 'Buzz';
+  }
+  return String(n);
+}</code></pre>
+  </div>
+</section>
+
+<!-- 8 · REPASO -->
+<section>
+  <div class="d">
+    <h2>Chuleta de comandos</h2>
+    <table>
+      <tr><th>Quiero...</th><th>Comando</th></tr>
+      <tr><td>Ejecutar todos los tests de Jest</td><td><code>npm test</code></td></tr>
+      <tr><td>Ejecutar solo un ejercicio</td><td><code>npm test -- reto</code></td></tr>
+      <tr><td>Repetir los tests al guardar</td><td><code>npm run test:watch</code></td></tr>
+      <tr><td>Ejecutar Vitest</td><td><code>npm run test:vitest</code></td></tr>
+      <tr><td>Generar el informe de cobertura</td><td><code>npm test -- --coverage</code></td></tr>
+      <tr><td>Revisar el código</td><td><code>npm run lint</code></td></tr>
+    </table>
+  </div>
+  <div class="d">
+    <h2>Ponte a prueba</h2>
+    <ol>
+      <li>¿Cuáles son los tres pasos de TDD?</li>
+      <li>¿Por qué usamos <code>toBeCloseTo</code> con <code>0.1 + 0.2</code>?</li>
+      <li>¿Por qué <code>toThrow</code> necesita que le pasemos una función a <code>expect</code>?</li>
+      <li>¿Un 100 % de cobertura garantiza que el código está bien?</li>
+      <li>¿ESLint comprueba que una suma dé el resultado correcto?</li>
+      <li>En FizzBuzz, ¿qué comprobamos primero y por qué?</li>
+    </ol>
+    <p class="abajo">↓ Respuestas</p>
+  </div>
+  <div class="d">
+    <h2>Respuestas</h2>
+    <ol>
+      <li>Red, Green y Refactor.</li>
+      <li>Porque la suma de esos decimales no da exactamente <code>0.3</code>.</li>
+      <li>Para que <code>toThrow</code> pueda ejecutarla y capturar el error.</li>
+      <li>No. Indica qué código se ha ejecutado, no si el resultado es correcto.</li>
+      <li>No. Analiza el código sin ejecutarlo. Eso lo comprueban los tests.</li>
+      <li>Los múltiplos de 15. Si no, 15 se quedaría en <code>'Fizz'</code> o <code>'Buzz'</code>.</li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<nav id="barra" aria-label="Controles de la presentación">
+  <span id="pos" aria-live="polite"></span>
+  <button id="izq" aria-label="Tema anterior">←</button>
+  <button id="arr" aria-label="Diapositiva de arriba">↑</button>
+  <button id="aba" aria-label="Diapositiva de abajo">↓</button>
+  <button id="der" aria-label="Tema siguiente">→</button>
+  <button id="men">Índice</button>
+</nav>
+
+<div id="indice" role="dialog" aria-modal="true" aria-labelledby="ti" hidden>
+  <h2 id="ti">Índice (Esc para cerrar)</h2>
+  <div id="rejilla"></div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const temas = [...document.querySelectorAll('#escena > section')]
+    .map(s => [...s.querySelectorAll(':scope > .d')]);
+  const plano = temas.flatMap((t, h) => t.map((_, v) => [h, v]));
+  let h = 0, v = 0;
+
+  // Colorea el código sin librerías externas
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const tokens = /(\/\/[^\n]*)|('[^'\n]*'|`[^`]*`)|\b(const|let|var|function|return|if|throw|new|import|from|typeof)\b|\b(\d+(?:\.\d+)?)\b/g;
+  document.querySelectorAll('pre code').forEach(el => {
+    const txt = el.textContent;
+    if (el.classList.contains('sh')) {
+      el.innerHTML = esc(txt).replace(/^#.*$/gm, '<span class="c">$&</span>');
+      return;
+    }
+    let html = '', fin = 0;
+    for (const m of txt.matchAll(tokens)) {
+      const clase = m[1] ? 'c' : m[2] ? 's' : m[3] ? 'k' : 'n';
+      html += esc(txt.slice(fin, m.index)) + `<span class="${clase}">${esc(m[0])}</span>`;
+      fin = m.index + m[0].length;
+    }
+    el.innerHTML = html + esc(txt.slice(fin));
+  });
+
+  const limitar = (n, max) => Math.min(Math.max(n, 0), max);
+
+  function pintar() {
+    const m = location.hash.match(/^#\/(\d+)(?:\/(\d+))?/);
+    h = limitar(m ? Number(m[1]) : 0, temas.length - 1);
+    v = limitar(m && m[2] ? Number(m[2]) : 0, temas[h].length - 1);
+    temas.flat().forEach(d => d.classList.remove('activa'));
+    temas[h][v].classList.add('activa');
+    $('pos').textContent = `${h}/${v}`;
+    $('izq').disabled = h === 0;
+    $('der').disabled = h === temas.length - 1;
+    $('arr').disabled = v === 0;
+    $('aba').disabled = v === temas[h].length - 1;
+    $('rejilla').querySelectorAll('button').forEach(b =>
+      b.setAttribute('aria-current', String(b.dataset.ir === `${h}/${v}`)));
+  }
+
+  function ir(nh, nv) {
+    if (temas[nh] && temas[nh][nv]) { location.hash = `#/${nh}/${nv}`; }
+  }
+
+  function paso(n) {
+    const i = plano.findIndex(([a, b]) => a === h && b === v);
+    if (plano[i + n]) { ir(...plano[i + n]); }
+  }
+
+  function indice(abrir) {
+    $('indice').hidden = !abrir;
+    $('escena').inert = abrir;
+    $('barra').inert = abrir;
+    if (abrir) { $('rejilla').querySelector('[aria-current="true"]').focus(); }
+    else { $('men').focus({ preventScroll: true }); $('men').blur(); }
+  }
+
+  temas.forEach((t, a) => {
+    const col = document.createElement('div');
+    t.forEach((d, b) => {
+      const boton = document.createElement('button');
+      boton.dataset.ir = `${a}/${b}`;
+      boton.textContent = `${a}/${b} · ${d.querySelector('h1, h2').textContent}`;
+      boton.onclick = () => { indice(false); ir(a, b); };
+      col.append(boton);
+    });
+    $('rejilla').append(col);
+  });
+
+  const mover = {
+    ArrowLeft: () => ir(h - 1, 0), ArrowRight: () => ir(h + 1, 0),
+    ArrowUp: () => ir(h, v - 1), ArrowDown: () => ir(h, v + 1),
+    PageUp: () => paso(-1), PageDown: () => paso(1),
+    Home: () => ir(0, 0), End: () => ir(...plano[plano.length - 1]),
+  };
+  $('izq').onclick = mover.ArrowLeft;
+  $('der').onclick = mover.ArrowRight;
+  $('arr').onclick = mover.ArrowUp;
+  $('aba').onclick = mover.ArrowDown;
+  $('men').onclick = () => indice(true);
+
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) { return; }
+    if (e.key === 'Escape') { e.preventDefault(); indice($('indice').hidden); return; }
+    if (!$('indice').hidden) { return; }
+    if (e.key === ' ') {
+      if (e.target.closest('button, a')) { return; }
+      e.preventDefault();
+      paso(e.shiftKey ? -1 : 1);
+    } else if (e.key.toLowerCase() === 'f') {
+      if (document.fullscreenElement) { document.exitFullscreen(); }
+      else { document.documentElement.requestFullscreen?.()?.catch?.(() => {}); }
+    } else if (mover[e.key]) {
+      e.preventDefault();
+      mover[e.key]();
+    }
+  });
+
+  // Adapta la diapositiva al tamaño de la ventana
+  function escalar() {
+    const k = Math.min(innerWidth / 1280, innerHeight / 720);
+    $('escena').style.transform = `scale(${k}) translate(-50%, -50%)`;
+  }
+
+  addEventListener('resize', escalar);
+  addEventListener('hashchange', pintar);
+  escalar();
+  pintar();
+})();
+</script>
+</body>
+</html>
