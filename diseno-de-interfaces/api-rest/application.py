@@ -56,5 +56,14 @@ def delete_drink(id):
     return {"message": "deleted"}
 
 
+@app.route("/drinks/<int:id>", methods=["PUT"])
+def update_drink(id):
+    drink = db.get_or_404(Drink, id)
+    drink.name = request.json["name"]
+    drink.description = request.json["description"]
+    db.session.commit()
+    return {"name": drink.name, "description": drink.description}
+
+
 with app.app_context():
     db.create_all()
