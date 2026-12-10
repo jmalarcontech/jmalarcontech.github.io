@@ -1,4 +1,10 @@
 // 📧 Validador de Emails — TDD nivel medio
+/**
+ * Comprueba si un email tiene un formato válido.
+ * @param {string} email Email que se quiere validar.
+ * @returns {boolean} true si el formato es válido y false si no.
+ * @throws {Error} Si el email está vacío, es null o no es un string.
+ */
 function validarEmail(email) {
   // Sin argumento (undefined) o null
   if (email === undefined || email === null) {
